@@ -1,0 +1,1 @@
+// No Supabase realtime needed — static site with no database.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="icon-mail" viewBox="0 0 24 24">
+    <path fill="none" stroke="url(#icon-gradient)" stroke-width="2" d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+    <path fill="url(#icon-gradient)" d="M22 6l-10 7L2 6"/>
+  </symbol>
+  <symbol id="icon-print" viewBox="0 0 24 24">
+    <path fill="none" stroke="url(#icon-gradient)" stroke-width="2" d="M6 9V2h12v7M6 18h12v4H6v-4zM8 13h8"/>
+  </symbol>
+  <symbol id="icon-cart" viewBox="0 0 24 24">
+    <path fill="none" stroke="url(#icon-gradient)" stroke-width="2" d="M9 22V8h6v14M7 4h10l2 6H5L7 4z"/>
+  </symbol>
+  <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+    <path fill="none" stroke="url(#icon-gradient)" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/>
+  </symbol>
+  <defs>
+    <linearGradient id="icon-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9d4edd"/>
+      <stop offset="100%" stop-color="#00c2ff"/>
+    </linearGradient>
+  </defs>
+</svg>
