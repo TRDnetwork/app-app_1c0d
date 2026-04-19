@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><script>window.__SUPABASE_URL__="https://wmxnwapnfurwoalvkkwh.supabase.co";window.__SUPABASE_ANON_KEY__="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndteG53YXBuZnVyd29hbHZra3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MDgwODEsImV4cCI6MjA5MTQ4NDA4MX0.BNgF4LD35_Ooxtkv5Pok8ldrBeHPOCDauv-ZYG1v7_Q";</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Designfolio – Freelance Designer Portfolio</title>
+    <meta name="description" content="A sleek portfolio site for a freelance designer to showcase projects, accept print orders via Stripe, and receive messages through a contact form." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tailwindcss/ui@latest/dist/tailwind-ui.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.min.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="https://unpkg.com/isomorphic-dompurify@4.4.0/dist/dompurify.min.js"></script>
+    <script>
+      window.__SUPABASE_URL__ = '';
+      window.__SUPABASE_ANON_KEY__ = '';
+    </script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #0f0f14;
+        color: #e0e0ff;
+      }
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      .loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="app"></div>
+    <script type="text/babel" data-type="module" data-presets="react,stage-2">
+      const { useState, useEffect, createContext, useContext, useRef } = React;
+      const { motion, AnimatePresence } = window['framer-motion'];
+      const DOMPurify = window['isomorphic-dompurify'];
+
+      // Context
+      const CartContext = createContext();
+
+      const CartProvider = ({ children }) => {
+        const [cart, setCart] = useState([]);
+        const addToCart = (item) => setCart(prev => {
+          const exists = prev.find(i => i.id === item.id);
+          if (exists) return prev.map(i => i.id === item.id ? { ...i, qty: i.qty + 1 } : i);
+          return [...prev, { ...item, qty: 1 }];
+        });
+        const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id));
+        const clearCart = () => setCart([]);
+        return (
+          <CartContext.Provider value={{ cart, addToCart, removeFromCart, clearCart }}>
+            {children}
+          </CartContext.Provider>
+        );
+      };
+
+      const useCart = () => useContext(CartContext);
+
+      // Components
+      const Header = () => (
+        <header className="sticky top-0 z-50 backdrop-blur-md bg-[#1a1a23]/70 border-b border-[#2d2d3a]">
+          <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <motion.h1 
+              initial={{ opacity: 0 }} 
+              animate={{ opacity: 1 }} 
+              className="text-2xl font-bold text-[#9d4edd]"
+            >
+              Designfolio
+            </motion.h1>
+            <nav className="space-x-8 hidden md:flex">
+              {['Projects', 'Prints', 'Contact'].map(item => (
+                <a key={item} href={`#${item.toLowerCase()}`} className="text-[#e0e0ff] hover:text-[#00c2ff] transition-colors duration-300 font-medium">
+                  {item}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </header>
+      );
+
+      const Hero = () => (
+        <section id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="absolute inset-0 z-0"
+            style={{
+              background: 'radial-gradient(circle at 30% 70%, rgba(157, 78, 221, 0.15), transparent 40%), radial-gradient(circle at 70% 30%, rgba(0, 194, 255, 0.15), transparent 40%)',
+            }}
+          ></motion.div>
+          <motion.div
+            animate={{ y: [0, -10, 0] }}
+            transition={{ repeat: Infinity, duration: 4 }}
+            className="relative z-10 text-center max-w-4xl px-6"
+          >
+            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+              Visual <span className="text-[#9d4edd]">Excellence</span> <br />Reimagined
+            </h1>
+            <p className="text-xl md:text-2xl text-[#9a9abf] mb-10 max-w-2xl mx-auto">
+              Bold digital craftsmanship for visionary brands. Explore my latest works and limited edition prints.
+            </p>
+            <div className="space-x-6">
+              <a href="#projects" className="bg-[#9d4edd] hover:bg-[#8a3ec9] text-white px-8 py-4 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105">
+                View Projects
+              </a>
+              <a href="#prints" className="border border-[#00c2ff] text-[#00c2ff] hover:bg-[#00c2ff]/20 px-8 py-4 rounded-lg font-semibold transition-all duration-300">
+                Shop Prints
+              </a>
+            </div>
+          </motion.div>
+        </section>
+      );
+
+      const ProjectCard = ({ project }) => {
+        const [hovered, setHovered] = useState(false);
+        return (
+          <motion.div
+            className="relative group cursor-pointer"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            whileHover={{ y: -10 }}
+            transition={{ duration: 0.3 }}
+          >
+            <img src={project.image} alt={project.title} className="w-full h-64 object-cover rounded-xl" loading="lazy" />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: hovered ? 1 : 0 }}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm rounded-xl flex flex-col justify-end p-6"
+            >
+              <h3 className="text-xl font-bold text-white">{project.title}</h3>
+              <p className="text-[#9a9abf] text-sm">{project.category}</p>
+            </motion.div>
+          </motion.div>
+        );
+      };
+
+      const Gallery = () => {
+        const [projects] = useState([
+          { id: 1, title: 'Neon Dreams', category: 'Illustration', image: 'https://via.placeholder.com/400x300/1a1a23/9d4edd?text=Neon+Dreams' },
+          { id: 2, title: 'Urban Pulse', category: 'Branding', image: 'https://via.placeholder.com/400x300/1a1a23/00c2ff?text=Urban+Pulse' },
+          { id: 3, title: 'Cosmic Flow', category: 'Digital Art', image: 'https://via.placeholder.com/400x300/1a1a23/9d4edd?text=Cosmic+Flow' },
+          { id: 4, title: 'Minimal Edge', category: 'UI/UX', image: 'https://via.placeholder.com/400x300/1a1a23/00c2ff?text=Minimal+Edge' },
+        ]);
+        return (
+          <section id="projects" className="py-20 px-6">
+            <div className="max-w-6xl mx-auto">
+              <motion.h2 
+                initial={{ opacity: 0, y: 20 }} 
+                whileInView={{ opacity: 1, y: 0 }} 
+                viewport={{ once: true }}
+                className="text-4xl font-bold mb-12 text-center"
+              >
+                Featured <span className="text-[#9d4edd]">Projects</span>
+              </motion.h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {projects.map(project => (
+                  <ProjectCard key={project.id} project={project} />
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      const PrintCard = ({ item }) => {
+        const { addToCart } = useCart();
+        return (
+          <motion.div 
+            className="bg-[#1a1a23] border border-[#2d2d3a] rounded-xl p-6 backdrop-blur-sm hover:border-[#9d4edd] transition-all duration-300"
+            whileHover={{ y: -5 }}
+          >
+            <img src={item.image} alt={item.name} className="w-full h-48 object-cover rounded-lg mb-4" />
+            <h3 className="text-xl font-bold mb-2">{item.name}</h3>
+            <p className="text-[#9a9abf] text-sm mb-4">{item.description}</p>
+            <div className="flex justify-between items-center">
+              <span className="text-[#00c2ff] font-bold">${item.price}</span>
+              <button 
+                onClick={() => addToCart(item)}
+                className="bg-[#9d4edd] hover:bg-[#8a3ec9] text-white px-4 py-2 rounded-lg text-sm transition"
+              >
+                Add to Cart
+              </button>
+            </div>
+          </motion.div>
+        );
+      };
+
+      const PrintsSection = () => {
+        const [prints] = useState([
+          { id: 1, name: 'Neon Dreams Print', description: 'Limited edition 12x16" archival print', price: 45, image: 'https://via.placeholder.com/300/1a1a23/9d4edd?text=Neon+Print' },
+          { id: 2, name: 'Urban Pulse Poster', description: 'High-res 18x24" glossy poster', price: 35, image: 'https://via.placeholder.com/300/1a1a23/00c2ff?text=Urban+Poster' },
+          { id: 3, name: 'Cosmic Flow Canvas', description: 'Gallery-wrapped 16x20" canvas', price: 85, image: 'https://via.placeholder.com/300/1a1a23/9d4edd?text=Cosmic+Canvas' },
+        ]);
+        return (
+          <section id="prints" className="py-20 px-6 bg-[#1a1a23]/50">
+            <div className="max-w-6xl mx-auto">
+              <motion.h2 
+                initial={{ opacity: 0, y: 20 }} 
+                whileInView={{ opacity: 1, y: 0 }} 
+                viewport={{ once: true }}
+                className="text-4xl font-bold mb-12 text-center"
+              >
+                Limited <span className="text-[#00c2ff]">Edition Prints</span>
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {prints.map(item => (
+                  <PrintCard key={item.id} item={item} />
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      const CartModal = ({ isOpen, onClose }) => {
+        const { cart, removeFromCart, clearCart } = useCart();
+        const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const stripe = window.Stripe && window.Stripe('pk_test_TYooMQauvdEDq54NiTphI7jx');
+
+        const handleCheckout = async () => {
+          if (!stripe) return alert('Stripe failed to load');
+          // Simulate checkout – in real app, call /api/checkout
+          alert(`Proceeding to checkout with $${total.toFixed(2)}`);
+          clearCart();
+          onClose();
+        };
+
+        return (
+          <AnimatePresence>
+            {isOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                onClick={onClose}
+              >
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  className="bg-[#1a1a23] border border-[#2d2d3a] rounded-xl p-6 max-w-lg w-full max-h-96 overflow-y-auto"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <h3 className="text-2xl font-bold mb-4 text-white">Your Cart</h3>
+                  {cart.length === 0 ? (
+                    <p className="text-[#9a9abf]">Your cart is empty</p>
+                  ) : (
+                    <>
+                      {cart.map(item => (
+                        <div key={item.id} className="flex justify-between items-center mb-2 pb-2 border-b border-[#2d2d3a]">
+                          <div>
+                            <p className="font-medium">{item.name}</p>
+                            <p className="text-sm text-[#9a9abf]">Qty: {item.qty}</p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <span className="text-[#00c2ff]">${(item.price * item.qty).toFixed(2)}</span>
+                            <button onClick={() => removeFromCart(item.id)} className="text-red-500 hover:text-red-400 text-sm">✕</button>
+                          </div>
+                        </div>
+                      ))}
+                      <div className="flex justify-between font-bold mt-4 pt-4 border-t border-[#2d2d3a]">
+                        <span>Total:</span>
+                        <span className="text-[#00c2ff]">${total.toFixed(2)}</span>
+                      </div>
+                    </>
+                  )}
+                  <div className="flex space-x-4 mt-6">
+                    <button onClick={onClose} className="flex-1 py-2 border border-[#2d2d3a] rounded-lg hover:bg-[#2d2d3a] transition">
+                      Continue Browsing
+                    </button>
+                    {cart.length > 0 && (
+                      <button onClick={handleCheckout} className="flex-1 py-2 bg-[#00c2ff] hover:bg-[#00a8d4] text-white rounded-lg font-semibold pulse-animation">
+                        Checkout
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        );
+      };
+
+      const ContactForm = () => {
+        const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+        const [errors, setErrors] = useState({});
+        const [status, setStatus] = useState('');
+        const [isRateLimited, setIsRateLimited] = useState(false);
+
+        const handleChange = (e) => {
+          setFormData({ ...formData, [e.target.name]: e.target.value });
+        };
+
+        const validate = () => {
+          const newErrors = {};
+          if (!formData.name) newErrors.name = 'Name is required';
+          if (!formData.email) newErrors.email = 'Email is required';
+          else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email is invalid';
+          if (!formData.message) newErrors.message = 'Message is required';
+          return newErrors;
+        };
+
+        const handleSubmit = async (e) => {
+          e.preventDefault();
+          const newErrors = validate();
+          if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+          }
+
+          setStatus('Sending...');
+          setErrors({});
+          try {
+            const cleanData = {
+              ...formData,
+              message: DOMPurify.sanitize(formData.message),
+            };
+            const res = await fetch('/api/contact', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(cleanData),
+            });
+            const result = await res.json();
+            if (res.status === 429) {
+              setIsRateLimited(true);
+              setStatus('');
+            } else if (res.ok) {
+              setStatus('Message sent successfully!');
+              setFormData({ name: '', email: '', message: '' });
+            } else {
+              setStatus(`Error: ${result.error || 'Unknown error'}`);
+            }
+          } catch (err) {
+            setStatus(`Network error: ${err.message}`);
+          }
+        };
+
+        return (
+          <section id="contact" className="py-20 px-6">
+            <div className="max-w-4xl mx-auto">
+              <motion.h2 
+                initial={{ opacity: 0, y: 20 }} 
+                whileInView={{ opacity: 1, y: 0 }} 
+                viewport={{ once: true }}
+                className="text-4xl font-bold mb-12 text-center"
+              >
+                Get In <span className="text-[#9d4edd]">Touch</span>
+              </motion.h2>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <input type="text" name="honeypot" className="hidden" aria-hidden="true" />
+                <div>
+                  <label className="block text-sm font-medium mb-2">Name</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    className="w-full p-4 bg-[#1a1a23] border border-[#2d2d3a] rounded-lg text-white placeholder-[#9a9abf] focus:outline-none focus:ring-2 focus:ring-[#9d4edd]"
+                  />
+                  {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="w-full p-4 bg-[#1a1a23] border border-[#2d2d3a] rounded-lg text-white placeholder-[#9a9abf] focus:outline-none focus:ring-2 focus:ring-[#9d4edd]"
+                  />
+                  {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Message</label>
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    rows="5"
+                    className="w-full p-4 bg-[#1a1a23] border border-[#2d2d3a] rounded-lg text-white placeholder-[#9a9abf] focus:outline-none focus:ring-2 focus:ring-[#9d4edd]"
+                  />
+                  {errors.message && <p className="text-red-500 text-sm mt-1">{errors.message}</p>}
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-4 bg-[#9d4edd] hover:bg-[#8a3ec9] text-white font-semibold rounded-lg transition"
+                >
+                  Send Message
+                </button>
+                {isRateLimited && <p className="text-yellow-500 text-sm">Too many attempts. Please try again later.</p>}
+                {status && <p className={`text-sm ${status.includes('success') ? 'text-green-500' : 'text-red-500'}`}>{status}</p>}
+              </form>
+            </div>
+          </section>
+        );
+      };
+
+      const Footer = () => (
+        <footer className="py-12 px-6 border-t border-[#2d2d3a]">
+          <div className="max-w-6xl mx-auto text-center">
+            <h3 className="text-2xl font-bold text-[#9d4edd] mb-4">Designfolio</h3>
+            <p className="text-[#9a9abf] mb-6">Crafting the future of digital design, one pixel at a time.</p>
+            <div className="flex justify-center space-x-6 mb-6">
+              {['Twitter', 'Discord', 'Telegram'].map(platform => (
+                <a key={platform} href="#" className="text-[#9a9abf] hover:text-[#00c2ff] transition">{platform}</a>
+              ))}
+            </div>
+            <div className="text-sm text-[#9a9abf]">
+              &copy; {new Date().getFullYear()} Designfolio. All rights reserved.
+            </div>
+          </div>
+        </footer>
+      );
+
+      const App = () => {
+        const [cartOpen, setCartOpen] = useState(false);
+        const { cart } = useCart();
+        const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+
+        useEffect(() => {
+          const handleCartKey = (e) => {
+            if (e.key === 'c' && e.metaKey) {
+              e.preventDefault();
+              setCartOpen(prev => !prev);
+            }
+          };
+          window.addEventListener('keydown', handleCartKey);
+          return () => window.removeEventListener('keydown', handleCartKey);
+        }, []);
+
+        return (
+          <>
+            <Header />
+            <button
+              onClick={() => setCartOpen(true)}
+              className="fixed bottom-6 right-6 bg-[#00c2ff] text-white p-3 rounded-full shadow-lg hover:bg-[#00a8d4] z-40 pulse-animation"
+              aria-label="Open cart"
+            >
+              🛒 {cartCount > 0 && <span className="absolute -top-1 -right-1 bg-red-500 text-xs w-5 h-5 rounded-full flex items-center justify-center">{cartCount}</span>}
+            </button>
+            <CartModal isOpen={cartOpen} onClose={() => setCartOpen(false)} />
+            <main>
+              <Hero />
+              <Gallery />
+              <PrintsSection />
+              <ContactForm />
+            </main>
+            <Footer />
+          </>
+        );
+      };
+
+      ReactDOM.render(
+        <CartProvider>
+          <App />
+        </CartProvider>,
+        document.getElementById('root')
+      );
+    </script>
+  </body>
+</html>

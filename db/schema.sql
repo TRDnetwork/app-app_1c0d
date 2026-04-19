@@ -1,0 +1,4 @@
+-- No database required — app is static. 
+-- Contact form handled by Email Agent via Vercel serverless function (api/contact.ts).
+-- Print purchase simulation handled client-side; no transaction persistence in Supabase.
+-- All dynamic operations use external services (Resend, Upstash Redis, Stripe.js) via isolated serverless functions owned by specialist agents.

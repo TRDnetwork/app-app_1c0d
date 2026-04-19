@@ -1,0 +1,21 @@
+{
+  "name": "Designfolio",
+  "short_name": "Designfolio",
+  "description": "A sleek portfolio site for a freelance designer to showcase projects, accept print orders via Stripe, and receive messages through a contact form.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0f14",
+  "theme_color": "#1a1a23",
+  "icons": [
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
